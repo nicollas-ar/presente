@@ -1,0 +1,223 @@
+/* A capela da Sofia
+   A página é uma prancha de projeto: o desenho ocupa a tela toda e o texto mora no carimbo.
+   Cores tiradas da imagem de Guadalupe: manto verde, raios dourados, rosas, noite. */
+
+@font-face{font-family:"Grenze Gotisch";src:url(fontes/grenze-gotisch.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Dosis";src:url(fontes/dosis.woff2) format("woff2");font-weight:200 800;font-display:swap}
+
+:root{
+  --planta:#0c4a57;      /* azul de cópia heliográfica */
+  --nanquim:#0b3b44;     /* tinta do desenho */
+  --papel:#fafdfc;
+  --manto:#178573;
+  --ouro:#f2b632;
+  --rosa:#c42a62;
+  --rosa-escura:#8f1844;
+  --topo:calc(12px + env(safe-area-inset-top));
+}
+*{box-sizing:border-box;margin:0}
+html{background:#07182e;-webkit-text-size-adjust:100%}
+body{font:500 1.0625rem/1.45 "Dosis",system-ui,sans-serif;color:var(--nanquim);overflow:hidden;min-height:100vh;min-height:100dvh}
+body.fim{overflow:auto}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+h1,h2{font-family:"Grenze Gotisch","Dosis",serif;font-weight:600;line-height:.95}
+
+/* ---------- cenário ---------- */
+.cena{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body.fim .cena{touch-action:auto}
+.cena>svg,.cena>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none}
+
+.ceu{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
+.ceu.planta{background:
+  linear-gradient(rgba(233,251,255,.13) 1px,transparent 1px) 0 0/100% 80px,
+  linear-gradient(90deg,rgba(233,251,255,.13) 1px,transparent 1px) 0 0/80px 100%,
+  linear-gradient(rgba(233,251,255,.06) 1px,transparent 1px) 0 0/100% 16px,
+  linear-gradient(90deg,rgba(233,251,255,.06) 1px,transparent 1px) 0 0/16px 100%,
+  var(--planta)}
+.ceu.alba{background:linear-gradient(#e98f8f,#f9c9a0 38%,#fdeccb 62%)}
+.ceu.dia{background:linear-gradient(#2fa3ad,#8fd6cf 42%,#eaf6df 68%)}
+.ceu.tarde{background:linear-gradient(#3d8f9c,#f0b562 45%,#fbe0a4 68%)}
+.ceu.crepusculo{background:linear-gradient(#2b2560,#b03f7a 42%,#f7a65e 66%)}
+.ceu.noite{background:linear-gradient(#061429,#0e3350 45%,#1f6a72 70%)}
+[data-hora=planta] .planta,[data-hora=alba] .alba,[data-hora=dia] .dia,[data-hora=tarde] .tarde,[data-hora=crepusculo] .crepusculo,[data-hora=noite] .noite{opacity:1}
+
+#mundo path,#mundo rect,#mundo g,#mundo circle{transition-property:fill,opacity;transition-duration:1.2s}
+#mundo .seco,#mundo .seco *{transition:none}
+/* só os vidros da rosácea respondem ao toque; o resto do desenho deixa passar */
+#mundo *{pointer-events:none}
+#rosacea [data-v]{pointer-events:auto}
+[data-hora=planta] #paisagem,[data-hora=planta] #grama{opacity:0}
+#linhas,#planta{transition:opacity .8s}
+
+.titulo{position:absolute;left:0;right:0;top:calc(var(--topo) + 34px);padding:0 20px;text-align:center;color:#fff;pointer-events:none;transition:opacity .5s}
+.titulo h1{font-size:clamp(2.7rem,12.5vw,4.6rem)}
+.titulo p{font-size:1.1rem;margin-top:4px;color:#cfeef2}
+body:not(.abertura) .titulo{opacity:0;visibility:hidden}
+
+.aviso{position:absolute;left:50%;top:calc(var(--topo) + 44px);transform:translate(-50%,-8px);background:var(--nanquim);color:#fff;padding:8px 16px;font-weight:600;font-size:1.1rem;line-height:1.25;text-align:center;width:max-content;max-width:min(88vw,420px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.aviso.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- barra de cima: a escala gráfica do desenho mostra o andamento ---------- */
+.topo{position:fixed;z-index:5;top:0;left:0;right:0;padding:var(--topo) 14px 0 18px;display:flex;align-items:center;gap:14px;pointer-events:none}
+.escala{flex:1;display:flex;border:2px solid #fff;height:12px;background:rgba(7,24,46,.45)}
+.escala i{flex:1;transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.8,.2,1);background:var(--ouro)}
+.escala i:nth-child(even){background:#fff}
+.escala i.ok{transform:none}
+.som{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;border:0;background:rgba(7,24,46,.55);color:#fff;border-radius:50%;cursor:pointer}
+.som .corte,.som[aria-pressed=false] .ondas{display:none}
+.som[aria-pressed=false] .corte{display:inline}
+
+/* ---------- prancha ---------- */
+.prancha{position:fixed;z-index:4;left:0;right:0;bottom:0;background:var(--papel);padding:8px 8px calc(8px + env(safe-area-inset-bottom));max-height:66vh;max-height:66dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -4px 18px rgba(7,24,46,.22)}
+.quadro{border:2px solid var(--nanquim)}
+.quadro>*{padding:12px 14px}
+.quadro>*+*{border-top:1.5px solid var(--nanquim)}
+.cabeca{display:flex;align-items:stretch;padding:0!important}
+.cabeca .nome{flex:1;padding:8px 14px 10px;min-width:0}
+.cabeca h2{font-size:clamp(2.1rem,9.5vw,2.7rem);outline:none}
+.cabeca .pt{font-weight:600;color:var(--manto);line-height:1.1}
+.cabeca .ouvir,.cabeca .folha{border:0;border-left:1.5px solid var(--nanquim);background:none;width:58px;flex:none;display:grid;place-items:center;align-content:center;font-weight:600;font-size:.85rem;line-height:1.1}
+.cabeca .ouvir{cursor:pointer;color:var(--manto)}
+.cabeca .folha b{font-size:1.35rem;font-weight:700}
+.corpo p{max-width:62ch}
+.corpo p+p{margin-top:8px}
+.ordem{font-size:1.15rem;font-weight:600;line-height:1.3}
+.retorno{min-height:1.45em;color:var(--rosa);font-weight:600;margin-top:6px}
+.retorno:empty::before{content:"\00a0"}
+
+.acoes{display:flex;gap:10px;margin-top:12px;align-items:center}
+.botao{flex:1;min-height:54px;padding:10px 18px;border:0;background:var(--rosa);color:#fff;font-weight:700;font-size:1.2rem;line-height:1.1;cursor:pointer;box-shadow:0 5px 0 var(--rosa-escura);transition:transform .08s,box-shadow .08s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.botao:active,.botao.apertado{transform:translateY(4px);box-shadow:0 1px 0 var(--rosa-escura)}
+.botao:disabled{background:#d6e0de;color:#5d7376;box-shadow:0 5px 0 #bccac7;cursor:default;transform:none}
+.discreto{border:0;background:none;padding:12px 8px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600;color:var(--nanquim);touch-action:manipulation}
+.contorno{flex:1;min-height:50px;border:2px solid var(--nanquim);background:none;font-weight:700;cursor:pointer;padding:8px 14px}
+
+/* abertura: o carimbo */
+.carimbo{display:grid;grid-template-columns:92px 1fr;padding:0!important}
+.carimbo .retrato{width:92px;height:100%;min-height:112px;object-fit:cover;object-position:50% 22%;border-right:1.5px solid var(--nanquim);display:block}
+.carimbo dl{display:grid;align-content:center;padding:8px 12px;gap:3px}
+.carimbo dl div{display:flex;gap:8px;line-height:1.2}
+.carimbo dt{flex:none;width:52px;color:var(--manto);font-weight:600}
+.carimbo dd{font-weight:700}
+.assinatura{position:relative;padding:0!important}
+.assinatura canvas{display:block;width:100%;height:104px;touch-action:none;cursor:crosshair}
+.assinatura .dica{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#5d7376;font-size:1.1rem;font-weight:600;transition:opacity .2s}
+.assinatura .linha{position:absolute;left:24px;right:24px;bottom:22px;border-top:1.5px dashed #9db5b4;pointer-events:none}
+.assinatura.assinada .dica{opacity:0}
+.selo{position:absolute;right:10px;top:8px;background:#fff;border:3px solid var(--rosa);color:var(--rosa);padding:5px 10px 4px;text-align:center;font-weight:800;line-height:1.1;transform:rotate(-7deg) scale(1);opacity:0}
+.selo img{display:block;height:34px;margin:0 auto 2px}
+.selo.on{opacity:1;animation:carimba .38s cubic-bezier(.3,0,.2,1) both}
+@keyframes carimba{from{transform:rotate(4deg) scale(2.6);opacity:0}60%{transform:rotate(-7deg) scale(.94);opacity:1}to{transform:rotate(-7deg) scale(1)}}
+
+/* etapa 2: traço */
+.traco{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.traco button{border:2px solid var(--nanquim);background:#fff;padding:8px 2px 6px;min-height:84px;display:grid;justify-items:center;align-content:space-between;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
+.traco button:active{background:#e3f1ee}
+.traco svg{width:34px;height:34px}
+.traco .bolas{display:flex;gap:3px;height:9px}
+.traco .bolas i{width:9px;height:9px;border-radius:50%;background:var(--manto)}
+.traco.fe{grid-template-columns:1fr}
+
+/* etapas 3 e 5: cores */
+.cores{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.cores button{flex:1 1 44px;min-width:44px;height:52px;border:2px solid var(--nanquim);cursor:pointer;position:relative;touch-action:manipulation}
+.cores button[aria-checked=true]{box-shadow:0 0 0 3px var(--papel),0 0 0 6px var(--nanquim)}
+.cores.parede button{height:64px;color:var(--nanquim);font-weight:700;font-size:1rem;display:grid;place-items:end center;padding-bottom:4px}
+
+/* prontas: fotos */
+.ficha{display:flex;gap:14px;align-items:center}
+.ficha img{width:104px;height:124px;object-fit:cover;object-position:50% 14%;border:2px solid var(--nanquim);flex:none}
+.ficha p{line-height:1.35}
+.ficha dl{display:grid;gap:5px;line-height:1.2}
+.ficha dt{font-size:.95rem;color:var(--manto);font-weight:600}
+.ficha dd{font-weight:700;font-size:1.1rem}
+
+/* ---------- o manto e as rosas ---------- */
+.manto{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 42%,#1c6c68,#0a3440 55%,#061429);display:grid;place-items:center;overflow:hidden;touch-action:none;opacity:0;transition:opacity .9s;user-select:none;-webkit-user-select:none}
+.manto[hidden]{display:none}
+.manto.on{opacity:1}
+.manto figure{position:relative;margin-bottom:148px}
+.manto figure img{display:block;width:auto;height:min(60vh,125vw);height:min(60dvh,125vw);max-width:84vw;object-fit:cover;border-radius:999px 999px 6px 6px;border:5px solid var(--ouro);pointer-events:none;-webkit-user-drag:none}
+.manto canvas{position:absolute;inset:0;width:100%;height:100%}
+.raios{position:absolute;left:50%;top:calc(50% - 74px);width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(rgba(242,182,50,.55) 0 3deg,transparent 3deg 9deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 44%);mask:radial-gradient(circle,#000 8%,transparent 44%);opacity:0;transform:scale(.6);transition:opacity 1.6s,transform 2.4s cubic-bezier(.2,.8,.2,1)}
+.manto.aberto .raios{opacity:1;transform:none}
+.legenda{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));padding:0 22px;color:#fff;text-align:center;font-size:1.15rem;line-height:1.35;display:grid;justify-items:center;gap:12px}
+.legenda p{max-width:38ch}
+.legenda b{font-weight:700;color:#ffdf8d}
+.legenda h2{font-size:2.3rem}
+.legenda .botao{flex:none;width:min(100%,340px)}
+.manto:not(.aberto) .legenda{pointer-events:none}
+
+/* ---------- mensagem final ---------- */
+body.fim .topo{position:absolute}
+body.fim .prancha{position:relative;max-height:none;overflow:visible;margin-top:62vh;margin-top:62dvh}
+.final{padding:26px 20px!important}
+.final h2{font-size:clamp(2.7rem,12vw,3.6rem);margin-bottom:14px}
+.final p{font-size:1.2rem;line-height:1.5;max-width:56ch}
+.final p+p{margin-top:12px}
+.final .fr{font-family:"Grenze Gotisch",serif;font-size:1.7rem;line-height:1.15;color:var(--manto);font-weight:500}
+.final .trad{font-size:1.05rem}
+.final .virgem{float:right;width:38%;max-width:170px;margin:4px 0 12px 16px;border:3px solid var(--ouro);border-radius:999px 999px 4px 4px;display:block}
+.palavras{background:var(--planta);color:#fff;padding:24px 20px!important}
+.palavras p{font-family:"Grenze Gotisch",serif;font-size:2rem;line-height:1.08}
+.palavras small{font:500 1.05rem/1.4 "Dosis",sans-serif;display:block;margin-top:10px;color:#cfeef2}
+.placa{padding:0!important}
+.placa dl{display:grid;grid-template-columns:1fr 1fr}
+.placa dl>div{padding:8px 14px;border-bottom:1.5px solid var(--nanquim);line-height:1.2}
+.placa dl>div:nth-child(2){border-right:1.5px solid var(--nanquim)}
+.placa .larga{grid-column:1/-1}
+.placa dt{color:var(--manto);font-weight:600;font-size:.95rem}
+.placa dd{font-weight:700}
+.placa .rubrica{display:block;width:100%;height:84px}
+.placa .acoes{padding:14px;margin:0;flex-wrap:wrap}
+.placa .botao,.placa .contorno{flex:1 1 220px}
+.rodape{font-size:.95rem;text-align:center;color:#45636a}
+
+/* ---------- telas largas: prancha à direita, como o carimbo de um A1 ---------- */
+@media (min-width:860px){
+  .prancha,body.fim .prancha{position:fixed;left:auto;right:28px;bottom:28px;top:auto;width:420px;margin:0;max-height:calc(100dvh - 112px);overflow:auto;padding:10px}
+  .topo{padding-left:28px;padding-right:28px}
+  .titulo{right:448px}
+  .titulo h1{font-size:clamp(3.6rem,6.5vw,6rem)}
+  .aviso{left:calc((100vw - 448px)/2)}
+  body.fim{overflow:hidden}
+  .manto figure img{height:min(62dvh,620px)}
+}
+/* telas baixas: aperta o carimbo antes de apertar o desenho */
+@media (max-height:700px) and (max-width:859px){
+  .titulo{top:calc(var(--topo) + 28px)}
+  .titulo h1{font-size:2.5rem}
+  .titulo p{display:none}
+  .carimbo .retrato{min-height:96px}
+  .assinatura canvas{height:84px}
+  .cabeca h2{font-size:2rem}
+  .quadro>*{padding:9px 12px}
+  .manto figure img{height:min(56dvh,120vw)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* movimentos do desenho */
+.desenha{stroke-dasharray:1;animation:desenha var(--d,1.4s) var(--t,0s) ease-in-out both}
+@keyframes desenha{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.surge{animation:surge .5s var(--t,0s) both}
+@keyframes surge{from{opacity:0}to{opacity:1}}
+.pulsa{animation:pulsa 1.1s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulsa{50%{transform:scale(1.45);opacity:.35}}
+.assenta{animation:assenta .2s ease-out both;transform-box:fill-box;transform-origin:center}
+@keyframes assenta{from{transform:scale(1.5);opacity:.2}to{transform:none;opacity:1}}
+.chama{animation:chama .9s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes chama{from{transform:scale(1,.9) rotate(-3deg)}to{transform:scale(1.04,1.12) rotate(3deg)}}
+.bandeira{animation:bandeira 2.4s var(--t,0s) infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 0}
+@keyframes bandeira{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+.brota{animation:brota .7s var(--t,0s) cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes brota{from{transform:scale(0)}to{transform:none}}
+.estrela{animation:estrela 3.2s var(--t,0s) infinite alternate ease-in-out}
+@keyframes estrela{from{opacity:.55}to{opacity:1}}
+.correndo{animation:correndo .4s linear infinite}
+@keyframes correndo{to{stroke-dashoffset:-19}}
+/* títulos que só recebem o foco pra leitor de tela */
+[tabindex="-1"]:focus{outline:none}

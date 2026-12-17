@@ -2,257 +2,193 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capela da Sofia — Projeto Nº 1</title>
-<meta name="description" content="Uma obra especial, feita só pra Sofia Teixeira.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Courier+Prime:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --deep:#0d3b38; --teal:#1d6b66; --mint:#cfe6df; --gold:#c9a24b; --gold2:#e9d08a;
-  --rose:#d98ca0; --cream:#f7f0e1; --ink:#12302d; --brick:#b8654a;
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--deep);
-  background-image:
-    linear-gradient(rgba(233,208,138,.07) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(233,208,138,.07) 1px,transparent 1px);
-  background-size:32px 32px;min-height:100vh;
-}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
-h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:700}
-.mono{font-family:'Courier Prime',monospace}
-
-/* topo */
-header{text-align:center;padding:48px 0 24px;color:var(--cream)}
-.eyebrow{font-family:'Courier Prime',monospace;letter-spacing:.25em;font-size:.75rem;color:var(--gold2);text-transform:uppercase}
-header h1{font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.05;margin:10px 0 6px}
-header h1 em{color:var(--gold2);font-style:italic}
-header p{opacity:.85}
-
-/* alvará */
-.alvara{background:var(--cream);border:2px solid var(--gold);border-radius:6px;padding:18px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative}
-.alvara::before{content:"ALVARÁ DE CONSTRUÇÃO";position:absolute;top:-11px;left:16px;background:var(--gold);color:var(--deep);font:700 .68rem 'Courier Prime',monospace;letter-spacing:.18em;padding:3px 10px;border-radius:3px}
-.alvara img.face{width:96px;height:96px;object-fit:cover;object-position:50% 20%;border-radius:50%;border:3px solid var(--gold)}
-.alvara dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.88rem}
-.alvara dt{font-family:'Courier Prime',monospace;color:var(--teal);font-weight:700}
-.alvara dd{font-weight:600}
-.selo{display:flex;align-items:center;gap:8px;margin-top:8px}
-.selo img{height:30px;background:#fff;border-radius:4px;padding:2px 6px}
-.selo span{font:700 .7rem 'Courier Prime',monospace;color:var(--brick);border:1.5px dashed var(--brick);padding:2px 6px;border-radius:3px;transform:rotate(-3deg)}
-
-/* progresso */
-.progress{position:sticky;top:0;z-index:10;background:rgba(13,59,56,.94);backdrop-filter:blur(6px);padding:12px 0;margin-top:22px;color:var(--cream)}
-.progress .row{display:flex;justify-content:space-between;font:700 .75rem 'Courier Prime',monospace;letter-spacing:.08em;margin-bottom:6px}
-.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(233,208,138,.4)}
-.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--gold),var(--gold) 10px,var(--gold2) 10px,var(--gold2) 20px);transition:width .9s cubic-bezier(.2,.8,.2,1)}
-
-/* palco */
-.stage{margin-top:18px;background:var(--cream);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4)}
-.sky{background:linear-gradient(#a9d3cc,#e9f2e8);transition:background 1.2s}
-body.done .sky{background:linear-gradient(#1a2c5a,#e7b5a0 85%)}
-svg{display:block;width:100%;height:auto}
-.l{opacity:0;transition:opacity .9s,transform .9s}
-.l.on{opacity:1}
-.l.up{transform:translateY(24px)} .l.up.on{transform:none}
-.glow{opacity:0;transition:opacity 1.5s}
-body.done .glow{opacity:1}
-.flame{animation:flick 1.1s infinite alternate ease-in-out;transform-origin:center bottom;transform-box:fill-box}
-@keyframes flick{from{transform:scale(1,.9) rotate(-3deg)}to{transform:scale(1,1.12) rotate(3deg)}}
-
-.info{padding:22px 22px 26px}
-.info .fase{font:700 .72rem 'Courier Prime',monospace;letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
-.info h2{font-size:2.3rem;line-height:1;margin:6px 0 2px;color:var(--deep)}
-.info .tr{font-style:italic;color:var(--brick);font-weight:600;margin-bottom:12px}
-.info p{line-height:1.6;margin-bottom:12px}
-.photo{width:100%;border-radius:10px;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.2);margin:6px 0 10px;max-height:420px;object-fit:cover}
-.photo.tall{max-width:240px;display:block;margin-left:auto;margin-right:auto}
-.cap{font-size:.8rem;text-align:center;opacity:.7;margin-bottom:10px}
-.escala{border:2px dashed var(--teal);border-radius:10px;padding:14px;background:#fff;font-family:'Courier Prime',monospace;font-size:.9rem;line-height:1.7}
-.escala b{color:var(--teal)}
-.escala .tag{display:inline-block;background:var(--gold);color:var(--deep);padding:0 8px;border-radius:3px;font-weight:700}
-
-button.go{
-  display:block;width:100%;margin-top:16px;padding:16px;border:0;border-radius:12px;cursor:pointer;
-  font:800 1.05rem 'Nunito',sans-serif;color:var(--deep);
-  background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 5px 0 #8f7229;transition:transform .1s,box-shadow .1s
-}
-button.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f7229}
-button.go[hidden]{display:none}
-
-/* final */
-.final{display:none;text-align:center}
-body.done .final{display:block;animation:rise 1.2s both}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-.virgem{width:min(260px,70%);border-radius:140px 140px 14px 14px;border:4px solid var(--gold);box-shadow:0 0 0 6px rgba(201,162,75,.25),0 0 50px rgba(233,208,138,.7);margin:8px auto 18px;display:block}
-.msg{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.45;color:var(--deep);margin-bottom:14px}
-.fr{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.55rem;color:var(--teal);line-height:1.25}
-.fr small{display:block;font:italic 600 .85rem 'Nunito',sans-serif;color:var(--brick);margin-top:4px}
-.oracao{margin:18px auto;padding:14px 16px;border-left:4px solid var(--gold);background:#fff;text-align:left;border-radius:0 10px 10px 0;font-style:italic;line-height:1.6}
-.assina{font:700 .85rem 'Courier Prime',monospace;color:var(--teal);margin-top:14px}
-.rose{position:fixed;top:-30px;pointer-events:none;z-index:50;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-footer{text-align:center;color:var(--cream);opacity:.55;font-size:.75rem;margin-top:26px}
-@media(max-width:480px){.alvara{grid-template-columns:76px 1fr}.alvara img.face{width:76px;height:76px}.info h2{font-size:2rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A capela da Sofia</title>
+<meta name="description" content="Uma obra especial, feita só pra Sofia.">
+<!-- presente pessoal, com foto: pede aos buscadores para não listarem a página -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c4a57">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2v8M12.5 5h7' stroke='%23f2b632' stroke-width='2.5'/%3E%3Cpath d='M3 18 16 9l13 9z' fill='%23c8553d'/%3E%3Cpath d='M6 18h20v12H6z' fill='%23e8b04a'/%3E%3Cpath d='M12 30v-6a4 4 0 0 1 8 0v6z' fill='%230b3b44'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fontes/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fontes/dosis.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/estilo.css">
 </head>
-<body>
-<div class="wrap">
+<body data-hora="planta">
 
-<header>
-  <div class="eyebrow">Projeto Nº 1 · Obra de Natal</div>
-  <h1>A capela da <em>Sofia</em></h1>
-  <p>Uma obra feita especialmente para a engenheira responsável.</p>
-</header>
+<!-- ============ CENÁRIO ============ -->
+<div class="cena" id="cena">
+  <div class="ceu planta"></div>
+  <div class="ceu alba"></div>
+  <div class="ceu dia"></div>
+  <div class="ceu tarde"></div>
+  <div class="ceu crepusculo"></div>
+  <div class="ceu noite"></div>
 
-<section class="alvara">
-  <img class="face" src="assets/sofia.jpg" alt="Sofia Teixeira">
-  <div>
-    <dl>
-      <dt>Obra</dt><dd>Capela de N. Sra. de Guadalupe</dd>
-      <dt>Resp. técnica</dt><dd>Sofia Teixeira</dd>
-      <dt>Curso</dt><dd>Téc. em Edificações · 1º ano</dd>
-      <dt>Prazo</dt><dd>Até o amigo secreto</dd>
-    </dl>
-    <div class="selo"><img src="assets/etec.png" alt="ETEC"><span>PROJETO APROVADO</span></div>
+  <svg id="mundo" viewBox="40 0 320 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Desenho da capela em construção">
+    <defs>
+      <radialGradient id="gHalo"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd56b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd56b" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gInterior" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc861"/><stop offset="1" stop-color="#fff3c9"/></linearGradient>
+      <linearGradient id="gChao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+      <radialGradient id="gEscuro" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#06141f" stop-opacity=".78"/><stop offset="1" stop-color="#030b12" stop-opacity=".97"/></radialGradient>
+      <clipPath id="clipConcreto"><path id="formaFundacao" d="M88 356H312V376H299V394H316V408H268V394H285V376H207V394H224V408H176V394H193V376H115V394H132V408H84V394H101V376H88Z"/></clipPath>
+      <clipPath id="clipReboco"><rect id="rebocoRect" x="96" y="356" width="208" height="0"/></clipPath>
+      <clipPath id="clipTelhado"><path d="M200 104 322 210H78Z"/></clipPath>
+      <clipPath id="clipTambor"><path d="M-22-14 6-21 24-12V12L6 21-22 14Z"/></clipPath>
+      <symbol id="rosa" viewBox="-10 -10 20 20" overflow="visible">
+        <path d="M-9 3C-13-1-9-9-3-8 1-12 9-9 9-3 13 1 9 9 3 8-1 12-9 9-9 3Z" fill="#b91f4c"/>
+        <path d="M-6 2C-8-3-3-7 1-6 6-6 8 0 5 4 1 8-5 7-6 2Z" fill="#e0457b"/>
+        <path d="M-3 1C-4-3 0-4 2-3 5-1 3 4 0 4-2 4-3 3-3 1Z" fill="#f58aab"/>
+        <path d="M-1 1C-1-1 1-2 2-1" fill="none" stroke="#b91f4c" stroke-width=".9" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+
+    <!-- Planta baixa (etapa 1), fora da vista da capela -->
+    <g id="planta" transform="translate(-2000 0)"></g>
+
+    <!-- Paisagem: o monte Tepeyac ao fundo -->
+    <g id="paisagem">
+      <path id="morro2" d="M-800 372V300C-620 270-520 296-400 270-260 236-150 268-60 250 40 214 120 226 210 244 300 258 380 214 470 222 600 236 700 286 860 270 1000 258 1100 290 1200 300V372Z"/>
+      <path id="morro1" d="M-800 374V330C-600 312-480 336-330 318-200 300-110 322-20 312 70 300 120 322 200 326 290 330 350 300 440 302 560 306 700 336 840 322 1000 308 1120 330 1200 336V374Z"/>
+      <g id="agaves"></g>
+      <rect id="solo" x="-800" y="366" width="2000" height="900" fill="#8a5a3c"/>
+      <g id="camadas" fill="#744a31"><path d="M-800 424C-400 414 0 432 400 420S1000 428 1200 420V900H-800Z"/><path d="M-800 486C-300 474 100 496 500 480S1000 490 1200 480V900H-800Z" fill="#623d29"/></g>
+      <path id="vala" d="M74 366H326V416H74Z" fill="#4d2f20"/>
+    </g>
+
+    <!-- Fundação -->
+    <g id="fundacao" opacity="0">
+      <use href="#formaFundacao" fill="#6b4630" stroke="#c99b63" stroke-width="1.6"/>
+      <g id="armadura" stroke="#d9e3e2" stroke-width="1" fill="none"><path d="M90 361H310M90 371H310M88 403H128M180 403H220M272 403H312M104 371V403M112 371V403M196 371V403M204 371V403M288 371V403M296 371V403"/><path d="M98 358V374M122 358V374M146 358V374M170 358V374M194 358V374M218 358V374M242 358V374M266 358V374M290 358V374" stroke-width=".8"/></g>
+      <g clip-path="url(#clipConcreto)"><rect id="concreto" x="80" y="410" width="240" height="60" fill="#a9b0ad"/><path id="ondaConcreto" d="M80 410h240" stroke="#c9cfcc" stroke-width="3"/></g>
+    </g>
+
+    <g id="capela">
+      <g id="fiadas"></g>
+      <!-- reboco, cunhais e barrado -->
+      <g clip-path="url(#clipReboco)">
+        <rect class="corParede" x="100" y="206" width="200" height="150"/>
+        <path d="M100 206H300V214H100Z" fill="#0b3b44" opacity=".16"/>
+        <rect x="100" y="336" width="200" height="20" fill="#0b3b44" opacity=".2"/>
+        <path d="M100 206h9v150h-9zM291 206h9v150h-9z" fill="#fffdf4" opacity=".62"/>
+      </g>
+      <!-- aberturas: janelas, rosácea e porta -->
+      <g id="aberturas" opacity="0">
+        <g id="janelas"></g>
+        <g id="rosacea"></g>
+        <g id="porta">
+          <path d="M174 356V312a26 26 0 0 1 52 0V356Z" fill="url(#gInterior)"/>
+          <g id="dentro" opacity=".9"><path d="M186 356v-12h28v12z" fill="#fffdf4"/><path d="M193 342v-20a7 7 0 0 1 14 0v20z" fill="#1fa08e" stroke="#f2b632" stroke-width="1.5"/><path d="M188 343v-7M191 343v-5M209 343v-5M212 343v-7" stroke="#e8802a" stroke-width="1.2"/></g>
+          <g id="folhaE"><path d="M174 356V312a26 26 0 0 1 26-26V356Z" fill="#7a4326"/><path d="M179 350v-36M185 350v-49M191 350v-57" stroke="#5c2f19" stroke-width="1.2"/><circle cx="196" cy="326" r="1.8" fill="#f2b632"/></g>
+          <g id="folhaD"><path d="M226 356V312a26 26 0 0 0-26-26V356Z" fill="#7a4326"/><path d="M221 350v-36M215 350v-49M209 350v-57" stroke="#5c2f19" stroke-width="1.2"/><circle cx="204" cy="326" r="1.8" fill="#f2b632"/></g>
+          <path d="M174 357V312a26 26 0 0 1 52 0V357" fill="none" stroke="#fffdf4" stroke-width="5"/>
+        </g>
+        <path d="M166 356h68v8h-68z" fill="#dfe4df"/><path d="M158 364h84v12h-84z" fill="#c8cfca"/>
+      </g>
+      <!-- telhado -->
+      <g id="madeiramento" opacity="0" fill="none" stroke="#a3703f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M88 203 200 109 312 203Z"/><path d="M200 109V203M144 156 200 203 256 156M144 156V203M256 156V203" stroke-width="3.5"/>
+      </g>
+      <path id="forro" d="M200 108 316 208H84Z" fill="#8f3524" opacity="0"/>
+      <g id="telhas" clip-path="url(#clipTelhado)"></g>
+      <g id="arremate" opacity="0"><path d="M80 209 200 106 320 209" fill="none" stroke="#9a3827" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 206H320V212H80Z" fill="#7a4326"/></g>
+      <!-- campanário -->
+      <g id="campanario" opacity="0">
+        <rect class="corParede" x="184" y="66" width="32" height="52"/>
+        <path d="M184 66h5v52h-5zM211 66h5v52h-5z" fill="#fffdf4" opacity=".62"/>
+        <path d="M181 114h38v6h-38z" fill="#fffdf4"/>
+        <path d="M191 108V84a9 9 0 0 1 18 0v24z" fill="#0b3b44"/>
+        <g id="sino"><path d="M200 80v3" stroke="#8d6414" stroke-width="2"/><path d="M194 98c1-3 2-5 2-10a4 4 0 0 1 8 0c0 5 1 7 2 10z" fill="#f2b632" stroke="#a87412" stroke-width=".8"/><circle cx="200" cy="99.5" r="1.8" fill="#a87412"/></g>
+        <path d="M178 67 200 45 222 67Z" fill="#c8553d" stroke="#9a3827" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M200 46V16M189 27H211" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- tom da noite por cima da capela; as luzes ficam acima dele -->
+    <path id="sombraNoite" d="M100 356V212H77.5V207.5L181 117V114H184V69.5H176V66L200 42.5 224 66V69.5H216V114H219V117L322.5 207.5V212H300V356Z" fill="#071f3a" opacity="0"/>
+    <g id="luzes" opacity="0">
+      <path d="M170 372 120 470H280L230 372Z" fill="url(#gChao)"/>
+      <circle cx="200" cy="330" r="74" fill="url(#gHalo)"/>
+      <circle cx="200" cy="246" r="54" fill="url(#gHalo)"/>
+      <circle cx="132" cy="292" r="40" fill="url(#gHalo)"/><circle cx="268" cy="292" r="40" fill="url(#gHalo)"/>
+      <g id="vidrosAcesos"></g>
+    </g>
+
+    <path id="grama" d="M-800 368C-500 361-200 369 60 366 160 365 260 365 340 366 600 370 900 362 1200 367V1300H-800Z"/>
+    <g id="degrausFrente" opacity="0"><path d="M158 364h84v12h-84z" fill="#c8cfca"/><path d="M158 364h84v2h-84z" fill="#fffdf4" opacity=".6"/></g>
+    <g id="jardim"></g>
+
+    <!-- festa: papel picado -->
+    <g id="festa" opacity="0"></g>
+
+    <!-- fita da inauguração -->
+    <g id="fita" opacity="0">
+      <path d="M150 372v-46M250 372v-46" stroke="#f2b632" stroke-width="4" stroke-linecap="round"/>
+      <g id="fitaE"><path d="M150 332C166 340 184 340 200 338V345C184 347 166 347 150 339Z" fill="#d6336c"/></g>
+      <g id="fitaD"><path d="M250 332C234 340 216 340 200 338V345C216 347 234 347 250 339Z" fill="#d6336c"/></g>
+      <g id="laco" fill="#e0457b" stroke="#a51f50" stroke-width="1"><path d="M200 341C190 328 178 330 180 339S192 348 200 341ZM200 341C210 328 222 330 220 339S208 348 200 341Z"/><path d="M198 343 190 362 197 359 201 345ZM202 343 210 362 203 359 199 345Z"/><circle cx="200" cy="341" r="4"/></g>
+    </g>
+
+    <!-- betoneira -->
+    <g id="betoneira" opacity="0" transform="translate(14 318) scale(1.5)">
+      <path d="M-20 34 0 2 20 34M-13 24H13" fill="none" stroke="#0b3b44" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-18" cy="34" r="6" fill="#0b3b44"/><circle cx="-18" cy="34" r="2" fill="#fff"/><circle cx="18" cy="34" r="6" fill="#0b3b44"/><circle cx="18" cy="34" r="2" fill="#fff"/>
+      <g id="tambor" transform="rotate(-24)">
+        <path d="M-22-14 6-21 24-12V12L6 21-22 14Z" fill="#f2802f"/>
+        <g clip-path="url(#clipTambor)" stroke="#b9541a" stroke-width="2.5" fill="none" id="riscos"></g>
+        <path d="M-22-14 6-21 24-12V12L6 21-22 14Z" fill="none" stroke="#0b3b44" stroke-width="2"/>
+        <ellipse cx="24" cy="0" rx="4.5" ry="12" fill="#0b3b44"/>
+      </g>
+    </g>
+    <path id="jorro" d="M66 312C96 300 112 330 116 362" fill="none" stroke="#a9b0ad" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 5" opacity="0"/>
+    <g id="voadores"></g>
+
+    <!-- grua -->
+    <g id="grua" opacity="0">
+      <g stroke="#f2b632" stroke-width="2.5" fill="none"><path d="M342 372V34M358 372V34M60 44H392M60 54H392"/><path id="trelica" stroke-width="1.6"/><path d="M350 14 342 44M350 14 358 44M350 14 110 44M350 14 388 44"/></g>
+      <path d="M372 54h20v22h-20z" fill="#0b3b44"/><path d="M336 56h28v22h-28z" fill="#fffdf4" stroke="#0b3b44" stroke-width="2"/><path d="M341 61h11v10h-11z" fill="#3fb0b5"/>
+      <g id="carga"><path id="cabo" fill="none" stroke="#0b3b44" stroke-width="1.5"/><rect x="-11" y="52" width="22" height="7" fill="#0b3b44"/><g id="fiadaSuspensa"></g></g>
+    </g>
+
+    <!-- linhas do projeto (abertura) -->
+    <g id="linhas" fill="none" stroke="#e9fbff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></g>
+
+    <!-- interior (etapa 6), fora da vista da capela -->
+    <g id="interior" transform="translate(2000 0)"></g>
+  </svg>
+
+  <div class="titulo" id="titulo">
+    <h1>A capela da Sofia</h1>
+    <p>Projeto nº 1, obra de Natal</p>
   </div>
-</section>
 
-<div class="progress">
-  <div class="row"><span id="faseNome">OBRA NÃO INICIADA</span><span id="pct">0%</span></div>
-  <div class="bar"><i id="barra"></i></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="aviso" id="aviso" aria-hidden="true"></div>
 </div>
 
-<main class="stage">
-  <div class="sky">
-    <svg id="capela" viewBox="0 0 400 300" role="img" aria-label="Desenho da capela em construção">
-      <defs>
-        <radialGradient id="halo"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
-      </defs>
-      <!-- chão -->
-      <rect x="0" y="262" width="400" height="38" fill="#7fae7a"/>
-      <rect x="0" y="262" width="400" height="5" fill="#6a9a66"/>
-      <!-- fase 0: terreno demarcado -->
-      <g class="l on" id="f0">
-        <g stroke="#b8654a" stroke-width="2" stroke-dasharray="6 5" fill="none"><rect x="90" y="250" width="220" height="12"/></g>
-        <g fill="#b8654a"><rect x="86" y="238" width="4" height="26"/><rect x="310" y="238" width="4" height="26"/></g>
-        <path d="M90 242 L310 242" stroke="#f7f0e1" stroke-width="1.5"/>
-      </g>
-      <!-- fase 1: fundação -->
-      <g class="l up" id="f1">
-        <rect x="95" y="246" width="210" height="18" fill="#9a9a94"/>
-        <path d="M95 246h210M120 246v18M160 246v18M200 246v18M240 246v18M280 246v18" stroke="#7d7d77" stroke-width="1.5"/>
-      </g>
-      <!-- fase 2: paredes -->
-      <g class="l up" id="f2">
-        <rect x="110" y="136" width="180" height="110" fill="#f4e7c8"/>
-        <path d="M110 136h180v110H110z" fill="none" stroke="#c9a24b" stroke-width="2"/>
-        <g stroke="#e0cfa6" stroke-width="1"><path d="M110 160h180M110 184h180M110 208h180M110 232h180"/></g>
-        <circle cx="200" cy="170" r="20" fill="#7fc4bd" stroke="#c9a24b" stroke-width="3"/>
-        <path d="M200 150v40M180 170h40M186 156l28 28M214 156l-28 28" stroke="#c9a24b" stroke-width="1.5"/>
-        <rect x="125" y="170" width="26" height="46" rx="13" fill="#7fc4bd" stroke="#c9a24b" stroke-width="2"/>
-        <rect x="249" y="170" width="26" height="46" rx="13" fill="#7fc4bd" stroke="#c9a24b" stroke-width="2"/>
-        <path d="M178 246v-34a22 22 0 0 1 44 0v34z" fill="#6b3f2a" stroke="#c9a24b" stroke-width="2"/>
-      </g>
-      <!-- fase 3: telhado -->
-      <g class="l up" id="f3">
-        <polygon points="96,140 200,62 304,140" fill="#b8654a" stroke="#8d4a35" stroke-width="3" stroke-linejoin="round"/>
-        <g stroke="#8d4a35" stroke-width="1.5"><path d="M118 124l164 0M138 108l124 0M160 92l80 0"/></g>
-        <path d="M200 62V30M188 41h24" stroke="#c9a24b" stroke-width="5" stroke-linecap="round"/>
-      </g>
-      <!-- fase 4: serviço (escala) — porta aberta com luz, degraus, vasos -->
-      <g class="l" id="f4">
-        <path d="M178 246v-34a22 22 0 0 1 44 0v34z" fill="#ffe9a8"/>
-        <path d="M168 246h64v8h-64z" fill="#cfcfc7"/><path d="M160 254h80v8h-80z" fill="#bdbdb5"/>
-        <g><ellipse cx="140" cy="246" rx="10" ry="8" fill="#b8654a"/><circle cx="136" cy="236" r="5" fill="#d98ca0"/><circle cx="144" cy="234" r="5" fill="#e8a7b7"/></g>
-        <g><ellipse cx="260" cy="246" rx="10" ry="8" fill="#b8654a"/><circle cx="256" cy="236" r="5" fill="#d98ca0"/><circle cx="264" cy="234" r="5" fill="#e8a7b7"/></g>
-      </g>
-      <!-- fase 5: inauguração -->
-      <g class="l" id="f5">
-        <circle cx="200" cy="170" r="150" fill="url(#halo)" class="glow"/>
-        <path d="M110 140q90 -26 180 0" fill="none" stroke="#d98ca0" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
-        <g fill="#e9d08a"><circle cx="40" cy="40" r="2.5"/><circle cx="90" cy="25" r="2"/><circle cx="330" cy="35" r="2.5"/><circle cx="365" cy="75" r="2"/><circle cx="60" cy="90" r="2"/></g>
-        <g class="flame" fill="#ffb347"><path d="M200 222c-5-7-3-11 0-16 3 5 5 9 0 16z"/></g>
-        <g class="flame" fill="#ffb347"><path d="M184 222c-5-7-3-11 0-16 3 5 5 9 0 16z"/></g>
-        <g class="flame" fill="#ffb347"><path d="M216 222c-5-7-3-11 0-16 3 5 5 9 0 16z"/></g>
-      </g>
-    </svg>
-  </div>
+<!-- ============ BARRA DE CIMA ============ -->
+<div class="topo">
+  <div class="escala" id="escala" role="progressbar" aria-label="Andamento da obra" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"></div>
+  <button class="som" id="btnSom" type="button" aria-pressed="true" aria-label="Som">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondas" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="corte" d="m16.5 9.5 5 5m0-5-5 5"/></svg>
+  </button>
+</div>
 
-  <div class="info" id="info"></div>
-
-  <div class="info final" id="final">
-    <div class="fase">Obra concluída · 100%</div>
-    <h2>Inauguration !</h2>
-    <div class="tr">Inauguração</div>
-    <img class="virgem" src="assets/virgem.jpg" alt="Nossa Senhora de Guadalupe">
-    <p class="msg">Sofia, esta capela foi construída só pra você.<br>
-    Em toda obra, e na vida, quem constrói com paciência e com fé chega longe. Que Nossa Senhora de Guadalupe cuide dos seus estudos, do seu serviço no altar e de todos os seus projetos.</p>
-    <p class="fr">Joyeux Noël, Sofia ! Que Notre-Dame de Guadalupe veille sur toi et bénisse tes études et tes projets.
-      <small>Feliz Natal, Sofia! Que Nossa Senhora de Guadalupe cuide de você e abençoe seus estudos e seus projetos.</small></p>
-    <div class="oracao">“Não estou eu aqui, que sou a tua Mãe?”<br><small>— palavras de Nossa Senhora a São Juan Diego</small></div>
-    <p class="assina">Assinado: seu amigo secreto 🎁</p>
-  </div>
+<!-- ============ PRANCHA ============ -->
+<main class="prancha" id="prancha">
+  <div class="quadro" id="quadro"></div>
 </main>
 
-<footer>Feito à mão, tijolo por tijolo. Ad Majorem Dei Gloriam.</footer>
+<!-- ============ O MANTO E AS ROSAS ============ -->
+<div class="manto" id="manto" hidden>
+  <div class="raios" aria-hidden="true"></div>
+  <figure>
+    <img id="virgem" src="assets/virgem.jpg" alt="Nossa Senhora de Guadalupe" width="431" height="711">
+  </figure>
+  <canvas id="rosas" aria-hidden="true"></canvas>
+  <div class="legenda" id="legenda" aria-live="polite"></div>
 </div>
 
-<script>
-const fases = [
-  {nome:"Le terrain", tr:"O terreno", txt:"Toda grande obra começa com o terreno demarcado e o projeto na mão. Sofia, você sabe disso melhor do que ninguém: antes da primeira parede, vem o planejamento.", img:{src:"assets/igreja.jpg",cap:"O terreno de referência: uma igreja que une a comunidade."}},
-  {nome:"Les fondations", tr:"As fundações", txt:"Sem fundação firme, nada fica de pé. Traço: cimento, areia, brita, água e uma boa pitada de fé. Aqui a obra aprende que o que sustenta tudo fica escondido debaixo da terra."},
-  {nome:"Les murs", tr:"As paredes", txt:"Tijolo por tijolo, as paredes sobem. Janelas em arco, um rosetão no alto e uma porta de madeira, porque toda capela precisa de uma entrada que acolhe."},
-  {nome:"Le toit", tr:"O telhado", txt:"Telhado colocado e cruz no alto. Agora a obra está protegida da chuva e pronta para os acabamentos."},
-  {nome:"Le service", tr:"O serviço", txt:"Capela de verdade tem escala de serviço. E essa tem uma coroinha escalada para o grande dia:", img:{src:"assets/coroinha.jpg",cap:"A coroinha oficial da obra.",tall:true}, escala:true},
-  {nome:"L'inauguration", tr:"A inauguração", txt:"Portas abertas, velas acesas e rosas na entrada. Falta só uma coisa: cortar a fita."}
-];
-const nomes = ["OBRA NÃO INICIADA", ...fases.map((f,i)=>`ETAPA ${i+1}/6 · ${f.nome.toUpperCase()}`)];
-let etapa = -1;
-const $ = s => document.querySelector(s);
-
-function render(){
-  const total = fases.length;
-  const pct = etapa < 0 ? 0 : Math.round((etapa+1)/total*100);
-  $('#barra').style.width = pct+'%';
-  $('#pct').textContent = pct+'%';
-  $('#faseNome').textContent = nomes[etapa+1];
-  for(let i=0;i<=5;i++){ const g=$('#f'+i); g.classList.toggle('on', i<=etapa || i===0); }
-  // etapa 4: a porta acesa só nas etapas 4+, f5 só na última
-  const info = $('#info');
-  if(etapa < 0){
-    info.innerHTML = `<div class="fase">Antes de começar</div><h2>Bem-vinda à obra!</h2><div class="tr">Bienvenue sur le chantier</div>
-      <p>Sofia, o alvará está aprovado e a obra está liberada. Cada etapa tem nome em francês, porque uma boa engenheira também fala várias línguas. Vamos construir?</p>
-      <button class="go" id="btn">Iniciar a obra 🏗️</button>`;
-  } else if(etapa < total-1){
-    const f = fases[etapa];
-    let h = `<div class="fase">Etapa ${etapa+1} de ${total}</div><h2>${f.nome}</h2><div class="tr">${f.tr}</div><p>${f.txt}</p>`;
-    if(f.img) h += `<img class="photo ${f.img.tall?'tall':''}" src="${f.img.src}" alt="${f.img.cap}"><div class="cap">${f.img.cap}</div>`;
-    if(f.escala) h += `<div class="escala"><b>ESCALA DE SERVIÇO · NATAL</b><br>Escalada: <b>Sofia Teixeira</b><br>Função: <span class="tag">receber o presente</span><br>Traje: alva, sorriso e boa vontade</div>`;
-    h += `<button class="go" id="btn">${etapa===total-2?'Preparar a inauguração ✨':'Avançar a obra →'}</button>`;
-    info.innerHTML = h;
-  } else {
-    info.style.display = 'none';
-    document.body.classList.add('done');
-    chuvaDeRosas();
-  }
-  const b = $('#btn'); if(b) b.onclick = avancar;
-}
-function avancar(){ etapa++; render(); window.scrollTo({top:document.querySelector('.progress').offsetTop-8,behavior:'smooth'}); }
-function chuvaDeRosas(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  for(let i=0;i<28;i++){
-    const r=document.createElement('div'); r.className='rose'; r.textContent=['🌹','🌹','🌸','✨'][i%4];
-    r.style.left=Math.random()*100+'vw'; r.style.fontSize=(16+Math.random()*16)+'px';
-    r.style.animationDuration=(4+Math.random()*4)+'s'; r.style.animationDelay=(Math.random()*2.5)+'s';
-    document.body.appendChild(r); setTimeout(()=>r.remove(),10000);
-  }
-}
-render();
-</script>
+<noscript><p style="position:fixed;inset:auto 0 0;background:#fff;padding:24px;z-index:99">Esta obra precisa do JavaScript ligado para funcionar.</p></noscript>
+<script src="assets/obra.js"></script>
 </body>
 </html>
