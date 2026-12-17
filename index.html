@@ -3,15 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A capela da Sofia</title>
-<meta name="description" content="Uma obra especial, feita só pra Sofia.">
+<title>A capela da Sophia</title>
+<meta name="description" content="Uma obra especial, feita só pra Sophia.">
 <!-- presente pessoal, com foto: pede aos buscadores para não listarem a página -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0c4a57">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<!-- cartão do link no WhatsApp -->
+<meta property="og:title" content="A capela da Sophia">
+<meta property="og:description" content="Uma obra especial, feita só pra Sophia.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nicollas-ar.github.io/presente/">
+<meta property="og:image" content="https://nicollas-ar.github.io/presente/assets/cartao.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="apple-touch-icon" href="assets/icone.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2v8M12.5 5h7' stroke='%23f2b632' stroke-width='2.5'/%3E%3Cpath d='M3 18 16 9l13 9z' fill='%23c8553d'/%3E%3Cpath d='M6 18h20v12H6z' fill='%23e8b04a'/%3E%3Cpath d='M12 30v-6a4 4 0 0 1 8 0v6z' fill='%230b3b44'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fontes/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fontes/dosis.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/estilo.css">
+<link rel="stylesheet" href="assets/estilo.css?v=2">
 </head>
 <body data-hora="planta">
 
@@ -157,7 +166,7 @@
   </svg>
 
   <div class="titulo" id="titulo">
-    <h1>A capela da Sofia</h1>
+    <h1>A capela da Sophia</h1>
     <p>Projeto nº 1, obra de Natal</p>
   </div>
 
@@ -182,13 +191,13 @@
 <div class="manto" id="manto" hidden>
   <div class="raios" aria-hidden="true"></div>
   <figure>
-    <img id="virgem" src="assets/virgem.jpg" alt="Nossa Senhora de Guadalupe" width="431" height="711">
+    <img id="virgem" src="assets/virgem.jpg" alt="Nossa Senhora de Guadalupe" width="431" height="711" fetchpriority="low" decoding="async">
   </figure>
   <canvas id="rosas" aria-hidden="true"></canvas>
   <div class="legenda" id="legenda" aria-live="polite"></div>
 </div>
 
 <noscript><p style="position:fixed;inset:auto 0 0;background:#fff;padding:24px;z-index:99">Esta obra precisa do JavaScript ligado para funcionar.</p></noscript>
-<script src="assets/obra.js"></script>
+<script src="assets/obra.js?v=2"></script>
 </body>
 </html>

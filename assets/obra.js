@@ -1,4 +1,4 @@
-/* A capela da Sofia
+/* A capela da Sophia
    Cada etapa da obra é uma brincadeira curta, feita no próprio desenho.
 
    Onde mexer:
@@ -14,7 +14,7 @@ const $ = (q, r = document) => r.querySelector(q);
 const $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const NS = 'http://www.w3.org/2000/svg';
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const larga = matchMedia('(min-width:860px)');
+const larga = matchMedia('(min-width:860px), (orientation:landscape) and (max-height:520px)');   // prancha ao lado do desenho
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 const sorteia = l => l[Math.floor(Math.random() * l.length)];
 const suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -28,13 +28,19 @@ function s(tag, attrs = {}, pai) {
   if (pai) pai.appendChild(e);
   return e;
 }
-const opac = (q, v) => { const e = typeof q === 'string' ? $(q) : q; e.style.opacity = v; };
+// apaga e, passada a transição, tira do desenho: o que não aparece não gasta bateria
+function opac(q, v) {
+  const e = typeof q === 'string' ? $(q) : q; clearTimeout(e.sumico);
+  if (v === 0) { e.style.opacity = 0; e.sumico = setTimeout(() => { e.style.display = 'none'; }, calmo ? 0 : 1300); return; }
+  if (e.style.display === 'none') { e.style.display = ''; e.getBoundingClientRect(); }
+  e.style.opacity = v;
+}
 const treme = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
 
 const corpo = document.body, cena = $('#cena'), svg = $('#mundo'), prancha = $('#prancha'), quadro = $('#quadro');
 
 /* ================= memória (só no aparelho dela) ================= */
-const CHAVE = 'capela-da-sofia';
+const CHAVE = 'capela-da-sophia';
 const nova = () => ({ feitas: 0, assinatura: null, cor: 0, vitral: Array(18).fill(null), prumo: 0, quando: null });
 let obra = nova();
 try { Object.assign(obra, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (_) {}
@@ -56,7 +62,7 @@ const som = (() => {
       const conv = ctx.createConvolver(); conv.buffer = buf;
       eco = ctx.createGain(); eco.gain.value = .22; eco.connect(conv); conv.connect(saida);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     return ctx;
   }
   function tom(f, { d = .5, v = .2, tipo = 'sine', em = 0, ate, molhado = true } = {}) {
@@ -79,8 +85,11 @@ const som = (() => {
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
   const caixinha = (n, em = 0, v = .2) => { const f = midi(n); tom(f, { d: 1.3, v, em }); tom(f * 2, { d: .7, v: v * .35, em }); tom(f * 4.02, { d: .25, v: v * .14, em }); };
   const sino = (f = 523, v = .2, em = 0) => [[.5, 1, 4], [1, .9, 3], [1.19, .5, 2.2], [1.5, .35, 1.8], [2, .45, 1.6], [2.74, .22, 1], [3.76, .12, .6]].forEach(([m, a, d]) => tom(f * m, { d, v: v * a, em }));
+  const pronto = () => !!ctx && ctx.state === 'running';
+  // sai do app ou bloqueia a tela: para a música; volta quando ela voltar
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
   return {
-    abre, tom, ruido, caixinha, sino,
+    abre, pronto, tom, ruido, caixinha, sino,
     baque: () => { tom(120, { d: .22, v: .5, ate: 45, molhado: false }); ruido({ d: .16, f: 420, v: .35 }); },
     estaca: () => { tom(700, { d: .08, v: .22, tipo: 'triangle', ate: 320 }); ruido({ d: .05, f: 2600, v: .12 }); },
     nao: () => tom(190, { d: .22, v: .2, tipo: 'triangle', ate: 130, molhado: false }),
@@ -107,8 +116,8 @@ function tocaGloria() {
 }
 
 $('#btnSom').onclick = e => e.currentTarget.setAttribute('aria-pressed', String(!som.muda()));
-// navegadores só liberam som depois do primeiro toque
-addEventListener('pointerdown', () => som.abre(), { once: true });
+// o navegador só libera som num gesto completo: no celular, é quando o dedo solta
+for (const g of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(g, function libera() { som.pronto() ? removeEventListener(g, libera, true) : som.abre(); }, { capture: true, passive: true });
 
 function falaFrances(t) {
   if (!('speechSynthesis' in window)) return;
@@ -150,7 +159,7 @@ let camDe, camPara, camT0 = 0, camDur = 0, camViva = false;
 function margens() {
   const abertura = corpo.classList.contains('abertura');
   const t = abertura ? $('#titulo').getBoundingClientRect().bottom + 6 : $('.topo').getBoundingClientRect().bottom + 8;
-  if (larga.matches) return { t, b: 24, r: 448 };
+  if (larga.matches) return { t, b: innerHeight > 520 ? 24 : 8, r: innerWidth - prancha.getBoundingClientRect().left + 12 };
   if (corpo.classList.contains('fim')) return { t, b: innerHeight * .38, r: 0 };
   return { t, b: prancha.getBoundingClientRect().height, r: 0 };
 }
@@ -175,10 +184,12 @@ function moveCam(ms) {
   });
 }
 const vai = (x, y, w, h, ms = 1300) => { Object.assign(alvo, { x, y, w, h }); moveCam(ms); };
+// planta baixa e interior ficam longe da capela; só entra no desenho o lugar onde a câmera está
+function mundos(x) { $('#planta').style.display = x < -1000 ? '' : 'none'; $('#interior').style.display = x > 1500 ? '' : 'none'; }
 async function corta(x, y, w, h) {       // troca de lugar sem atravessar o mapa
   svg.style.transition = 'opacity .25s'; svg.style.opacity = 0;
   await espera(calmo ? 0 : 260);
-  Object.assign(alvo, { x, y, w, h }); camViva = false; Object.assign(cam, alvo, margens()); enquadra();
+  mundos(x); Object.assign(alvo, { x, y, w, h }); camViva = false; Object.assign(cam, alvo, margens()); enquadra();
   svg.style.opacity = 1;
 }
 new ResizeObserver(() => moveCam(380)).observe(prancha);
@@ -391,8 +402,8 @@ function hora(h) {
   $('#morro2').style.fill = t[0]; $('#morro1').style.fill = t[1]; $('#grama').style.fill = t[2]; $$('.agave path').forEach(p => p.style.fill = t[3]);
   opac('#sombraNoite', h === 'noite' ? .46 : h === 'crepusculo' ? .26 : 0);
   opac('#luzes', h === 'noite' ? 1 : h === 'crepusculo' ? .8 : 0);
-  // escondidas de dia: a cópia acesa da rosácea ficaria na frente dos vidros e roubaria o toque
-  $('#luzes').style.visibility = h === 'noite' || h === 'crepusculo' ? 'visible' : 'hidden';
+  // de dia somem na hora: a cópia acesa da rosácea ficaria na frente dos vidros e roubaria o toque
+  if (h !== 'noite' && h !== 'crepusculo') $('#luzes').style.display = 'none';
   opac('#estrelas', h === 'noite' ? 1 : 0);
 }
 function concreto(k) { $('#concreto').setAttribute('y', 410 - 55 * k); $('#ondaConcreto').setAttribute('d', `M80 ${410 - 55 * k}h240`); }
@@ -424,7 +435,7 @@ function montar(k) {
   opac('#grama', k >= 2 ? 1 : ''); opac('#vala', k >= 2 ? 0 : 1);
   opac('#betoneira', 0); opac('#jorro', 0); $('#voadores').innerHTML = ''; giraTambor(0);
   // 3 paredes
-  $('#fiadas').innerHTML = ''; if (k >= 3) for (let i = 0; i < 6; i++) desenhaFiada($('#fiadas'), 331 - i * 25, i);
+  $('#fiadas').innerHTML = ''; if (k === 3) for (let i = 0; i < 6; i++) desenhaFiada($('#fiadas'), 331 - i * 25, i);
   reboco(k >= 3 ? 1 : 0); opac('#aberturas', k >= 3 ? 1 : 0); opac('#degrausFrente', k >= 3 ? 1 : 0); opac('#grua', 0); pintaParede();
   // 4 telhado
   opac('#madeiramento', 0); opac('#forro', k >= 4 ? 1 : 0); telhas.forEach(t => poeTelha(t, k >= 4)); opac('#arremate', k >= 4 ? 1 : 0);
@@ -467,6 +478,7 @@ function prancheta(n, html) {
 }
 const PULAR = '<button class="discreto" type="button" data-pular>Pular</button>';
 const RETORNO = '<p class="retorno" role="status"></p>';
+const RODAPE = `<div class="recado">${RETORNO}${PULAR}</div>`;
 
 function abrir(n) {
   limpa(); corpo.classList.remove('abertura'); corpo.dataset.ocupada = '1';
@@ -488,7 +500,7 @@ const ETAPAS = [null,
 /* ---------- 1. terreno: esticar a linha nas estacas ---------- */
 { fr: 'Le terrain', pt: 'O terreno', segue: 'Abrir as fundações',
   async jogar(n) {
-    prancheta(n, `<p class="ordem">Puxe a linha de estaca em estaca até fechar o quadrado.</p>${RETORNO}<div class="acoes">${PULAR}</div>`);
+    prancheta(n, `<p class="ordem">Puxe a linha de estaca em estaca até fechar o quadrado.</p>${RODAPE}`);
     hora('planta'); $('#pCotas').innerHTML = ''; opac('#pDentro', 0); opac('#pEsquadro', 0);
     const fio = $('#pFio'), guia = $('#pGuia'), est = $$('.pEstaca'); fio.setAttribute('d', '');
     let i = 0, dedo = null, pronto = false;
@@ -533,7 +545,7 @@ const ETAPAS = [null,
     };
     const tem = { cimento: 0, areia: 0, brita: 0, agua: 0 };
     prancheta(n, `<p class="ordem">Traço 1 : 2 : 3 de cimento, areia e brita, e uma medida de água. Encha a betoneira.</p>
-      <div id="palco"><div class="traco">${Object.entries(itens).map(([k, v]) => `<button type="button" data-k="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${v.svg}</svg><span>${v.nome}</span><span class="bolas"></span></button>`).join('')}</div></div>${RETORNO}<div class="acoes">${PULAR}</div>`);
+      <div id="palco"><div class="traco">${Object.entries(itens).map(([k, v]) => `<button type="button" data-k="${k}"><svg viewBox="0 0 40 40" aria-hidden="true">${v.svg}</svg><span>${v.nome}</span><span class="bolas"></span></button>`).join('')}</div></div>${RODAPE}`);
     hora('alba'); opac('#fundacao', 1); opac('#betoneira', 1); opac('#grama', 0); $('#betoneira').style.transition = 'none';
     corta(140, 336, 366, 176);
 
@@ -565,7 +577,7 @@ const ETAPAS = [null,
       vel = .8; $('.ordem').textContent = 'Concreto no ponto. Segure o botão pra concretar.';
       $('#palco').innerHTML = '<div class="acoes"><button class="botao" type="button" id="segura">Segure pra concretar</button></div>';
       const b = $('#segura'), j = $('#jorro'); let nivel = 0, aberto = false, chia = 0; b.focus({ preventScroll: true });
-      const abre = v => { aberto = v; b.classList.toggle('apertado', v); j.style.opacity = v ? 1 : 0; j.setAttribute('class', v ? 'correndo' : ''); };
+      const abre = v => { aberto = v; b.classList.toggle('apertado', v); j.style.display = ''; j.style.opacity = v ? 1 : 0; j.setAttribute('class', v ? 'correndo' : ''); };
       ouve(b, 'pointerdown', e => { e.preventDefault(); abre(true); }); ouve(window, 'pointerup pointercancel', () => abre(false)); ouve(b, 'contextmenu', e => e.preventDefault());
       ouve(b, 'keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); abre(true); } }); ouve(b, 'keyup blur', () => abre(false));
       j.style.transition = 'none';
@@ -624,7 +636,7 @@ const ETAPAS = [null,
 /* ---------- 4. telhado: telhas que tocam um cântico, campanário e sino ---------- */
 { fr: 'Le toit', pt: 'O telhado', segue: 'Fazer os vitrais',
   async jogar(n) {
-    prancheta(n, `<p class="ordem">Passe ${DEDO} no madeiramento pra assentar as telhas. Pelo beiral, de baixo pra cima, é o jeito certo.</p>${RETORNO}<div class="acoes">${PULAR}</div>`);
+    prancheta(n, `<p class="ordem">Passe ${DEDO} no madeiramento pra assentar as telhas. Pelo beiral, de baixo pra cima, é o jeito certo.</p>${RODAPE}`);
     hora('dia'); opac('#madeiramento', 1); opac('#arremate', 0); cam.x < -1000 ? corta(200, 160, 262, 130) : vai(200, 160, 262, 130);
     let postas = 0, dedo = null, primeira = null, fim = false;
     const passa = p => {
@@ -694,7 +706,7 @@ const ETAPAS = [null,
 /* ---------- 6. serviço: acender as velas do altar ---------- */
 { fr: 'Le service', pt: 'O serviço', segue: 'Ir pra inauguração',
   async jogar(n) {
-    prancheta(n, `<p class="ordem">Aqui dentro está escuro. Leve a chama até as seis velas do altar.</p>${RETORNO}<div class="acoes">${PULAR}</div>`);
+    prancheta(n, `<p class="ordem">Aqui dentro está escuro. Leve a chama até as seis velas do altar.</p>${RODAPE}`);
     velas(0); const ac = $('#acendedor'); let p = { x: 2200, y: 330 }, acesas = new Set(), pronto = false;
     const poe = () => ac.setAttribute('transform', `translate(${p.x - 2000} ${p.y})`); poe(); ac.style.opacity = 1;
     await corta(2200, 246, 236, 262);
@@ -709,20 +721,20 @@ const ETAPAS = [null,
     };
     ouve(cena, 'pointerdown', mexe); ouve(window, 'pointermove', e => { if (e.pointerType === 'mouse' ? e.target.closest && e.target.closest('#cena') : e.buttons || e.pressure) mexe(e); });
   },
-  pronto: () => `<div class="ficha"><img src="assets/coroinha.jpg" alt="Sofia de coroinha, com a túnica branca"><dl><div><dt>Escalada para esta noite</dt><dd>Sofia Teixeira</dd></div><div><dt>Função</dt><dd>receber o presente</dd></div><div><dt>Traje</dt><dd>alva, sorriso e boa vontade</dd></div></dl></div>`,
+  pronto: () => `<div class="ficha"><img src="assets/coroinha.jpg" alt="Sophia de coroinha, com a túnica branca"><dl><div><dt>Escalada para esta noite</dt><dd>Sophia Teixeira</dd></div><div><dt>Função</dt><dd>receber o presente</dd></div><div><dt>Traje</dt><dd>alva, sorriso e boa vontade</dd></div></dl></div>`,
   aoConcluir() { if (cam.x < 1500) corta(2200, 246, 236, 262); else vai(2200, 246, 236, 262); }
 },
 
 /* ---------- 7. inauguração: cortar a fita ---------- */
 { fr: 'L’inauguration', pt: 'A inauguração',
   async jogar(n) {
-    prancheta(n, `<p class="ordem">As velas estão acesas e a rua está enfeitada. Passe ${DEDO} no laço pra cortar a fita.</p><div class="acoes">${PULAR}</div>`);
+    prancheta(n, `<p class="ordem">As velas estão acesas e a rua está enfeitada. Passe ${DEDO} no laço pra cortar a fita.</p>${RODAPE}`);
     hora('crepusculo'); opac('#festa', 1); opac('#fita', 1); await corta(200, 214, 372, 372);
     let cortou = false, baixo = false;
     const tenta = async e => {
       if (cortou || !baixo) return; const p = ponto(e); if (Math.abs(p.x - 200) > 42 || p.y < 312 || p.y > 372) return; cortou = true;
       for (const t of [0, .12]) som.ruido({ d: .07, f: 4200, v: .35, em: t, tipo: 'highpass' }); treme([15, 60, 15]); estoura(200, 340, 34, 'petala', ['#e0457b', '#f2b632', '#1fa08e', '#fff'], 280, 420);
-      $('.ordem').textContent = 'Está inaugurada!'; $('.acoes').style.visibility = 'hidden';
+      $('.ordem').textContent = 'Está inaugurada!'; $('.recado').style.visibility = 'hidden';
       await anima(900, k => { $('#fitaE').setAttribute('transform', `rotate(${k * 74} 150 335)`); $('#fitaD').setAttribute('transform', `rotate(${-k * 74} 250 335)`); $('#laco').setAttribute('transform', `translate(0 ${k * 34}) rotate(${k * 24} 200 341)`); opac('#laco', 1 - k); }, t => 1 - Math.pow(1 - t, 3));
       opac('#fita', 0); badala(.26); som.sino(440, .16, .6); som.sino(587, .16, 1.2);
       await anima(1500, portas); await pausa(250); vai(200, 326, 34, 34, 1900); await pausa(1350); concluir(n);
@@ -754,7 +766,7 @@ async function abreManto() {
   leg.innerHTML = `<p>Dezembro de 1531. Juan Diego abre o manto cheio de rosas, colhidas em pleno inverno no alto do Tepeyac.</p><p><b>Passe ${DEDO} e deixe as rosas caírem.</b></p>`;
   try { await img.decode(); } catch (_) {}
   const d = dpr(); cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0);
-  const q = img.getBoundingClientRect(), passo = lim(q.width / 7.5, 30, 48), R = passo * .88;
+  const q = img.getBoundingClientRect(), passo = lim(q.width / 7.5, 30, 48), R = passo * .94;
   const tipos = [['#8c1239', '#c42a62', '#e0457b', '#f58aab', '#ffc2d3'], ['#6d0c1d', '#a3162c', '#c9283d', '#e35560', '#f79a98'], ['#a81d4a', '#d94a78', '#ef7d9e', '#fbb1c4', '#ffe1e9']].map(p => fazRosa(R, p));
   const rosas = [];
   for (let y = q.top - R * .1; y < q.bottom + R * .5; y += passo * .86) for (let x = q.left + (Math.round(y / passo) % 2 ? 0 : passo / 2); x < q.right + passo * .4; x += passo) {
@@ -796,8 +808,8 @@ async function abreManto() {
 
 /* ================= final ================= */
 function rubrica() {
-  const a = obra.assinatura; if (!a) return '<span>Sofia Teixeira</span>';
-  return `<svg class="rubrica" viewBox="0 0 ${a.w} ${a.h}" role="img" aria-label="Assinatura da Sofia"><path d="${tracoAssinatura()}" fill="none" stroke="#0b3b44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const a = obra.assinatura; if (!a) return '<span>Sophia Teixeira</span>';
+  return `<svg class="rubrica" viewBox="0 0 ${a.w} ${a.h}" role="img" aria-label="Assinatura da Sophia"><path d="${tracoAssinatura()}" fill="none" stroke="#0b3b44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 const tracoAssinatura = () => obra.assinatura.t.map(l => 'M' + l.map(p => p.join(' ')).join('L') + (l.length === 1 ? 'l.1 .1' : '')).join('');
 const dataObra = () => new Date(obra.quando || Date.now()).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -805,13 +817,13 @@ const dataObra = () => new Date(obra.quando || Date.now()).toLocaleDateString('p
 function telaFinal() {
   quadro.innerHTML = `
   <div class="final">
-    <h2 lang="fr" tabindex="-1">Joyeux Noël, Sofia</h2>
+    <h2 lang="fr" tabindex="-1">Joyeux Noël, Sophia</h2>
     <img class="virgem" src="assets/virgem.jpg" alt="Nossa Senhora de Guadalupe">
-    <p>Sofia, esta capela foi feita só pra você, e quem levantou cada parede foi você mesma.</p>
+    <p>Sophia, esta capela foi feita só pra você, e quem levantou cada parede foi você mesma.</p>
     <p>Em toda obra, e na vida, quem constrói com paciência e com fé chega longe. Que Nossa Senhora de Guadalupe cuide dos seus estudos, do seu serviço no altar e de todos os seus projetos.</p>
     <p class="fr" lang="fr">Que Notre-Dame de Guadalupe veille sur toi et bénisse tes études et tes projets.</p>
     <p class="trad">Que Nossa Senhora de Guadalupe cuide de você e abençoe seus estudos e seus projetos.</p>
-    <p><b>Assinado: seu amigo secreto 🎁</b></p>
+    <p><b>Assinado: Nicollas, seu amigo secreto 🎁</b></p>
   </div>
   <div class="palavras"><p>“Não estou eu aqui, que sou a tua Mãe?”</p><small>Palavras de Nossa Senhora a São Juan Diego. As estrelas no céu da sua capela são 46, o número que se conta no manto dela.</small></div>
   <div class="placa">
@@ -843,18 +855,32 @@ async function guardaFoto() {
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k)); await im.decode(); g.drawImage(im, 0, 0, W, A);
     g.fillStyle = '#fafdfc'; g.fillRect(0, A, W, H - A); g.strokeStyle = '#0b3b44'; g.lineWidth = 5; g.strokeRect(24, A + 24, W - 48, H - A - 48);
     await Promise.all([document.fonts.load('600 92px "Grenze Gotisch"'), document.fonts.load('600 34px Dosis')]);
-    g.fillStyle = '#0b3b44'; g.font = '600 96px "Grenze Gotisch"'; g.fillText('A capela da Sofia', 64, A + 136);
+    g.fillStyle = '#0b3b44'; g.font = '600 96px "Grenze Gotisch"'; g.fillText('A capela da Sophia', 64, A + 136);
     g.font = '600 36px Dosis'; g.fillText('Capela de Nossa Senhora de Guadalupe', 66, A + 196); g.fillStyle = '#178573'; g.fillText(`Inaugurada em ${dataObra()}`, 66, A + 246);
     if (obra.assinatura) {   // recorta a sobra de papel em volta da assinatura
       const pt = obra.assinatura.t.flat(), xs = pt.map(q => q[0]), ys = pt.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, alt = Math.max(...ys) - y0 || 1, e = Math.min(310 / w, 150 / alt, 2.6);
       g.save(); g.translate(W - 62 - w * e, A + 172 - alt * e / 2); g.scale(e, e); g.translate(-x0, -y0); g.strokeStyle = '#0b3b44'; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(tracoAssinatura())); g.restore();
     }
-    const blob = await new Promise(ok => c.toBlob(ok, 'image/png')), arq = new File([blob], 'capela-da-sofia.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [arq] }) && matchMedia('(pointer:coarse)').matches) await navigator.share({ files: [arq] });
-    else { const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = arq.name; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); }
+    mostraFoto(await new Promise(ok => c.toBlob(ok, 'image/png')));
     b.textContent = rotulo;
-  } catch (erro) { b.textContent = erro && erro.name === 'AbortError' ? rotulo : 'Não deu certo. Tentar de novo'; }
+  } catch (_) { b.textContent = 'Não deu certo. Tentar de novo'; }
   b.disabled = false;
+}
+
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function mostraFoto(blob) {
+  const arq = new File([blob], 'capela-da-sophia.png', { type: 'image/png' }), url = URL.createObjectURL(blob), manda = !!(navigator.canShare && navigator.canShare({ files: [arq] }));
+  const d = document.createElement('dialog'); d.className = 'foto'; d.setAttribute('aria-label', 'Foto da capela');
+  d.innerHTML = `<img src="${url}" alt="A capela pronta, à noite, com a placa da obra"><p>${DEDO === 'o dedo' ? 'Se o botão não responder, segure o dedo na foto pra salvar.' : 'A foto fica na sua pasta de downloads.'}</p>
+    <div class="acoes"><button class="botao" type="button" data-f="salva">Salvar a foto</button>${manda && !IOS ? '<button class="contorno" type="button" data-f="manda">Mandar pra alguém</button>' : ''}<button class="contorno" type="button" data-f="fecha">Fechar</button></div>`;
+  const envia = () => navigator.share({ files: [arq] }).catch(() => {});
+  d.onclick = e => {
+    const f = e.target.dataset.f; if (e.target === d || f === 'fecha') return d.close(); if (f === 'manda') return envia(); if (f !== 'salva') return;
+    if (IOS && manda) return envia();          // no iPhone, "Salvar imagem" fica dentro de compartilhar
+    const l = document.createElement('a'); l.href = url; l.download = arq.name; document.body.append(l); l.click(); l.remove();
+  };
+  d.onclose = () => { d.remove(); URL.revokeObjectURL(url); };
+  document.body.append(d); d.showModal();
 }
 
 /* ================= abertura: ela assina o projeto ================= */
@@ -862,8 +888,8 @@ function abertura() {
   limpa(); corpo.classList.add('abertura'); montar(-1); hora('planta'); atualizaEscala(obra.feitas);
   const volta = obra.feitas > 0 && obra.assinatura;
   quadro.innerHTML = `
-    <div class="carimbo"><img class="retrato" src="assets/sofia.jpg" alt="Sofia Teixeira">
-      <dl><div><dt>Obra</dt><dd>Capela de N. Sra. de Guadalupe</dd></div><div><dt>Resp.</dt><dd>Sofia Teixeira</dd></div><div><dt>Curso</dt><dd>Téc. em Edificações, 1º ano</dd></div><div><dt>Prazo</dt><dd>até o amigo secreto</dd></div></dl></div>
+    <div class="carimbo"><img class="retrato" src="assets/sophia.jpg" alt="Sophia Teixeira">
+      <dl><div><dt>Obra</dt><dd>Capela de N. Sra. de Guadalupe</dd></div><div><dt>Resp.</dt><dd>Sophia Teixeira</dd></div><div><dt>Curso</dt><dd>Téc. em Edificações, 1º&nbsp;ano</dd></div><div><dt>Prazo</dt><dd>até o amigo secreto</dd></div></dl></div>
     <div class="assinatura"><canvas id="papel" aria-label="Espaço da assinatura"></canvas><span class="linha"></span><span class="dica">Engenheira, assine aqui com ${DEDO}</span><div class="selo" id="selo"><img src="assets/etec.png" alt="Etec">Projeto aprovado</div></div>
     <div><div class="acoes" style="margin-top:0">${volta
       ? `<button class="botao" type="button" id="aprova">${obra.feitas >= 7 ? 'Visitar a capela' : 'Continuar a obra'}</button><button class="discreto" type="button" id="zera">Começar de novo</button>`
@@ -889,11 +915,15 @@ function abertura() {
   };
 }
 
+// na leitura da mensagem o desenho sai da vista: as animações dele param
+addEventListener('scroll', () => corpo.classList.toggle('lendo', scrollY > innerHeight * .6), { passive: true });
+
 /* ================= começa ================= */
 constroi();
 s('use', { href: '#janelas' }, $('#vidrosAcesos')); s('use', { href: '#rosacea' }, $('#vidrosAcesos')); s('use', { href: '#porta', id: 'usoPorta' }, $('#vidrosAcesos'));
 $('#luzes path').id = 'luzPorta'; $('#luzes circle').id = 'haloPorta';
 
+mundos(200);
 const atalho = location.hash.match(/^#(?:etapa=([1-7])|(fim))$/);
 if (atalho && atalho[2]) { if (obra.vitral.some(v => v == null)) obra.vitral = obra.vitral.map((v, i) => v ?? (i === 0 ? 2 : i <= 8 ? i % 2 : i < 17 ? 2 : 3)); obra.feitas = 7; fim(); }
 else if (atalho) { obra.feitas = +atalho[1] - 1; abrir(+atalho[1]); }
